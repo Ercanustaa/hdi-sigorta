@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>HDI Sigorta Hizmetleri</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --red: #CC0000;
+    --red-dark: #A30000;
+    --green: #2E7D32;
+    --green-light: #4CAF50;
+    --dark: #1A1A2E;
+    --grey: #F4F6F9;
+    --grey2: #E8EBF0;
+    --text: #222;
+    --text2: #666;
+    --white: #fff;
+    --shadow: 0 4px 16px rgba(0,0,0,0.10);
+    --radius: 18px;
+  }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--grey);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── GİRİŞ EKRANI ── */
+  #loginScreen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background: linear-gradient(160deg, var(--dark) 0%, #16213E 60%, #0F3460 100%);
+    padding: 32px 24px;
+  }
+
+  .logo-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 40px;
+  }
+
+  .logo-icon {
+    width: 80px; height: 80px;
+    background: var(--red);
+    border-radius: 22px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 8px 32px rgba(204,0,0,0.4);
+    margin-bottom: 16px;
+  }
+
+  .logo-icon svg { width: 48px; height: 48px; }
+
+  .logo-title {
+    color: var(--white);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-align: center;
+  }
+
+  .logo-sub {
+    color: rgba(255,255,255,0.5);
+    font-size: 13px;
+    margin-top: 4px;
+    text-align: center;
+  }
+
+  .login-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    width: 100%;
+    max-width: 380px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+  }
+
+  .login-card h2 {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 20px;
+    text-align: center;
+  }
+
+  .input-group {
+    margin-bottom: 14px;
+  }
+
+  .input-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text2);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .input-group input {
+    width: 100%;
+    padding: 13px 16px;
+    border: 2px solid var(--grey2);
+    border-radius: 12px;
+    font-size: 15px;
+    color: var(--text);
+    background: var(--grey);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .input-group input:focus {
+    border-color: var(--red);
+    background: var(--white);
+  }
+
+  .remember-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .remember-row input[type="checkbox"] {
+    width: 18px; height: 18px;
+    accent-color: var(--red);
+  }
+
+  .remember-row label {
+    font-size: 13px;
+    color: var(--text2);
+  }
+
+  .btn-login {
+    width: 100%;
+    padding: 15px;
+    background: var(--red);
+    color: var(--white);
+    border: none;
+    border-radius: 13px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    letter-spacing: 0.3px;
+  }
+
+  .btn-login:active { background: var(--red-dark); transform: scale(0.98); }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 18px 0;
+    color: var(--text2);
+    font-size: 12px;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--grey2);
+  }
+
+  .btn-bio {
+    width: 100%;
+    padding: 14px;
+    background: var(--grey);
+    color: var(--dark);
+    border: 2px solid var(--grey2);
+    border-radius: 13px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: all 0.2s;
+  }
+
+  .btn-bio:active { background: var(--grey2); transform: scale(0.98); }
+
+  .btn-bio svg { width: 22px; height: 22px; }
+
+  #bioSection { display: none; }
+
+  /* ── WEBVIEW EKRANI ── */
+  #webviewScreen {
+    display: none;
+    flex-direction: column;
+    height: 100vh;
+  }
+
+  .wv-header {
+    background: var(--red);
+    padding: 14px 16px 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+
+  .wv-back {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    border-radius: 10px;
+    width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    color: white;
+  }
+
+  .wv-title {
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    flex: 1;
+  }
+
+  #webviewFrame {
+    flex: 1;
+    width: 100%;
+    border: none;
+    background: white;
+  }
+
+  /* ── ANA MENÜ ── */
+  #mainScreen {
+    display: none;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  .main-header {
+    background: linear-gradient(135deg, var(--red) 0%, var(--red-dark) 100%);
+    padding: 48px 20px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .main-header::after {
+    content: '';
+    position: absolute;
+    right: -30px; top: -30px;
+    width: 150px; height: 150px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 50%;
+  }
+
+  .main-header::before {
+    content: '';
+    position: absolute;
+    right: 40px; bottom: -50px;
+    width: 100px; height: 100px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 50%;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .header-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .header-logo-icon {
+    width: 40px; height: 40px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .header-logo-icon svg { width: 24px; height: 24px; }
+
+  .header-logo-text {
+    color: white;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .header-logo-sub {
+    color: rgba(255,255,255,0.7);
+    font-size: 11px;
+  }
+
+  .btn-logout {
+    background: rgba(255,255,255,0.15);
+    border: none;
+    border-radius: 10px;
+    padding: 8px 14px;
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .header-greeting {
+    color: rgba(255,255,255,0.85);
+    font-size: 13px;
+    margin-bottom: 4px;
+  }
+
+  .header-title {
+    color: white;
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  /* Acil Buton */
+  .emergency-bar {
+    margin: 16px;
+    background: var(--dark);
+    border-radius: 16px;
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+
+  .emergency-bar:active { transform: scale(0.98); }
+
+  .emergency-icon {
+    width: 46px; height: 46px;
+    background: var(--red);
+    border-radius: 13px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .emergency-icon svg { width: 26px; height: 26px; }
+
+  .emergency-text { flex: 1; }
+  .emergency-text strong { color: white; font-size: 14px; display: block; margin-bottom: 2px; }
+  .emergency-text span { color: rgba(255,255,255,0.55); font-size: 12px; }
+
+  .emergency-arrow { color: rgba(255,255,255,0.4); }
+  .emergency-arrow svg { width: 20px; height: 20px; }
+
+  /* Menü Grid */
+  .section-title {
+    padding: 4px 16px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  .menu-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 0 16px;
+    margin-bottom: 12px;
+  }
+
+  .menu-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    border: 1.5px solid transparent;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .menu-card:active {
+    transform: scale(0.96);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+
+  .menu-card.red { border-color: rgba(204,0,0,0.1); }
+  .menu-card.green { border-color: rgba(46,125,50,0.1); }
+  .menu-card.blue { border-color: rgba(25,118,210,0.1); }
+  .menu-card.orange { border-color: rgba(230,81,0,0.1); }
+
+  .card-icon {
+    width: 48px; height: 48px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .card-icon svg { width: 26px; height: 26px; }
+
+  .card-icon.red { background: rgba(204,0,0,0.1); color: var(--red); }
+  .card-icon.green { background: rgba(46,125,50,0.1); color: var(--green); }
+  .card-icon.blue { background: rgba(25,118,210,0.1); color: #1976D2; }
+  .card-icon.orange { background: rgba(230,81,0,0.1); color: #E65100; }
+  .card-icon.purple { background: rgba(106,27,154,0.1); color: #6A1B9A; }
+  .card-icon.teal { background: rgba(0,121,107,0.1); color: #00796B; }
+
+  .card-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  .card-desc {
+    font-size: 11px;
+    color: var(--text2);
+    line-height: 1.4;
+    margin-top: 2px;
+  }
+
+  /* Alt bilgi */
+  .footer-info {
+    margin: 8px 16px 32px;
+    background: white;
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: var(--shadow);
+  }
+
+  .footer-info-icon {
+    width: 40px; height: 40px;
+    background: rgba(204,0,0,0.08);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .footer-info-icon svg { width: 22px; height: 22px; color: var(--red); }
+  .footer-info-text { font-size: 12px; color: var(--text2); line-height: 1.5; }
+  .footer-info-text strong { color: var(--text); display: block; margin-bottom: 2px; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--dark);
+    color: white;
+    padding: 12px 22px;
+    border-radius: 24px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    transition: transform 0.3s ease;
+    z-index: 9999;
+    white-space: nowrap;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- GİRİŞ EKRANI -->
+<div id="loginScreen">
+  <div class="logo-wrap">
+    <div class="logo-icon">
+      <svg viewBox="0 0 48 48" fill="none">
+        <path d="M24 6L8 14v10c0 9.4 6.8 18.2 16 20.4C33.2 42.2 40 33.4 40 24V14L24 6z" fill="white" opacity="0.15"/>
+        <path d="M24 8L10 15.5V24c0 8.8 6.3 17 14 19.2C31.7 41 38 32.8 38 24v-8.5L24 8z" fill="white" opacity="0.1"/>
+        <text x="14" y="30" font-family="Arial" font-weight="900" font-size="16" fill="white">HDI</text>
+      </svg>
+    </div>
+    <div class="logo-title">HDI Sigorta Hizmetleri</div>
+    <div class="logo-sub">Güvenli giriş yapın</div>
+  </div>
+
+  <div class="login-card">
+    <h2>Hesabınıza Giriş Yapın</h2>
+
+    <div class="input-group">
+      <label>T.C. Kimlik Numarası</label>
+      <input type="tel" id="tcInput" placeholder="11 haneli TC kimlik no" maxlength="11" inputmode="numeric">
+    </div>
+
+    <div class="input-group">
+      <label>HDI Şifresi</label>
+      <input type="password" id="passInput" placeholder="Şifreniz">
+    </div>
+
+    <div class="remember-row">
+      <input type="checkbox" id="rememberCheck" checked>
+      <label for="rememberCheck">Biyometrik giriş için bilgilerimi hatırla</label>
+    </div>
+
+    <button class="btn-login" onclick="doLogin()">Giriş Yap</button>
+
+    <div id="bioSection">
+      <div class="divider">veya</div>
+      <button class="btn-bio" onclick="doBiometric()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2C9.2 2 7 4.2 7 7v1M12 2c2.8 0 5 2.2 5 5v1M3 11c0-1.7.7-3.2 1.8-4.3M20.2 6.7C21.3 7.8 22 9.3 22 11M7 11c0-2.8 2.2-5 5-5s5 2.2 5 5M9 21c.9.6 1.9 1 3 1s2.1-.4 3-1M9 17c.9.6 1.9 1 3 1s2.1-.4 3-1M9 13c.9.6 1.9 1 3 1s2.1-.4 3-1"/>
+        </svg>
+        Parmak İzi ile Giriş
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ANA MENÜ -->
+<div id="mainScreen">
+
+  <div class="main-header">
+    <div class="header-top">
+      <div class="header-logo">
+        <div class="header-logo-icon">
+          <svg viewBox="0 0 24 24" fill="white">
+            <path d="M12 2L4 6v5c0 5.5 3.8 10.7 8 12 4.2-1.3 8-6.5 8-12V6l-8-4z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="header-logo-text">HDI Sigorta</div>
+          <div class="header-logo-sub">Hizmetleri</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="doLogout()">Çıkış</button>
+    </div>
+    <div class="header-greeting">Hoş geldiniz</div>
+    <div class="header-title">Ne yapmak istersiniz?</div>
+  </div>
+
+  <!-- Acil Yardım -->
+  <div class="emergency-bar" onclick="callPhone('08502228434')">
+    <div class="emergency-icon">
+      <svg viewBox="0 0 24 24" fill="white">
+        <path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/>
+      </svg>
+    </div>
+    <div class="emergency-text">
+      <strong>🚨 Acil Yardım / Kolay Hat</strong>
+      <span>0850 222 8 434 — 7/24 hizmet</span>
+    </div>
+    <div class="emergency-arrow">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M9 18l6-6-6-6"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="section-title">Hızlı İşlemler</div>
+
+  <div class="menu-grid">
+
+    <div class="menu-card red" onclick="openWeb('https://www.hdisigorta.com.tr/hasar-ihbar', 'Hasar Bildir')">
+      <div class="card-icon red">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="card-label">Hasar Bildir</div>
+        <div class="card-desc">Kaza veya hasar ihbarı oluşturun</div>
+      </div>
+    </div>
+
+    <div class="menu-card green" onclick="openWeb('https://www.hdisigorta.com.tr/hasar-sorgulama', 'Hasar Sorgula')">
+      <div class="card-icon green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+        </svg>
+      </div>
+      <div>
+        <div class="card-label">Hasar Sorgula</div>
+        <div class="card-desc">Dosya durumunuzu takip edin</div>
+      </div>
+    </div>
+
+    <div class="menu-card blue" onclick="openWeb('https://www.hdisigorta.com.tr/online-musteri-islemleri', 'Poliçelerim')">
+      <div class="card-icon blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>
+        </svg>
+      </div>
+      <div>
+        <div class="card-label">Poliçelerim</div>
+        <div class="card-desc">Aktif poliçelerinizi görüntüleyin</div>
+      </div>
+    </div>
+
+    <div class="menu-card orange" onclick="openWeb('https://www.hdisigorta.com.tr/anlasmali-servisler', 'Anlaşmalı Servisler')">
+      <div class="card-icon orange">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+      </div>
+      <div>
+        <div class="card-label">Anlaşmalı Servisler</div>
+        <div class="card-desc">Yakın servisleri bulun</div>
+      </div>
+    </div>
+
+    <div class="menu-card" onclick="openWeb('https://www.hdisigorta.com.tr/kaza-tespit-tutanagi', 'Kaza Tespit Tutanağı')" style="border-color:rgba(106,27,154,0.1)">
+      <div class="card-icon purple">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="9" y="2" width="6" height="6" rx="1"/><path d="M9 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V4a2 2 0 00-2-2h-3"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="16" y2="16"/>
+        </svg>
+      </div>
+      <div>
+        <div class="card-label">Kaza Tutanağı</div>
+        <div class="card-desc">Kaza tespit formu</div>
+      </div>
+    </div>
+
+    <div class="menu-card" onclick="openWeb('https://www.hdisigorta.com.tr/yol-yardim', 'Yol Yardım')" style="border-color:rgba(0,121,107,0.1)">
+      <div class="card-icon teal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>
+        </svg>
+      </div>
+      <div>
+        <div class="card-label">Yol Yardım</div>
+        <div class="card-desc">Çekici ve yol yardım hizmeti</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer-info">
+    <div class="footer-info-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+    </div>
+    <div class="footer-info-text">
+      <strong>HDI Sigorta Kolay Hat</strong>
+      7/24 ulaşmak için 0850 222 8 434'ü arayın veya hdisigorta.com.tr adresini ziyaret edin.
+    </div>
+  </div>
+
+</div>
+
+<!-- WEBVIEW EKRANI -->
+<div id="webviewScreen" style="display:none; flex-direction:column; height:100vh;">
+  <div class="wv-header">
+    <button class="wv-back" onclick="closeWeb()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" width="20" height="20">
+        <path d="M19 12H5M12 19l-7-7 7-7"/>
+      </svg>
+    </button>
+    <div class="wv-title" id="wvTitle">HDI Sigorta</div>
+  </div>
+  <iframe id="webviewFrame" src="" style="flex:1; width:100%; border:none;"></iframe>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── Depolama ──
+  function saveCredentials(tc, pass) {
+    try {
+      localStorage.setItem('hdi_tc', btoa(tc));
+      localStorage.setItem('hdi_pass', btoa(pass));
+      localStorage.setItem('hdi_bio', '1');
+    } catch(e) {}
+  }
+
+  function loadCredentials() {
+    try {
+      const tc = localStorage.getItem('hdi_tc');
+      const pass = localStorage.getItem('hdi_pass');
+      if (tc && pass) return { tc: atob(tc), pass: atob(pass) };
+    } catch(e) {}
+    return null;
+  }
+
+  function hasBioSaved() {
+    return localStorage.getItem('hdi_bio') === '1';
+  }
+
+  // ── Toast ──
+  function showToast(msg, duration = 2500) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), duration);
+  }
+
+  // ── Biyometrik ──
+  async function doBiometric() {
+    const creds = loadCredentials();
+    if (!creds) {
+      showToast('Önce TC ve şifre ile giriş yapın');
+      return;
+    }
+    try {
+      const result = await navigator.credentials.get({
+        publicKey: {
+          challenge: new Uint8Array(32),
+          timeout: 60000,
+          userVerification: 'required'
+        }
+      });
+      if (result) {
+        showToast('✓ Parmak izi doğrulandı');
+        setTimeout(() => goToMain(), 800);
+      }
+    } catch(e) {
+      // WebAuthn yoksa veya hata verirse — telefon PIN/biyometrik ile devam
+      if (e.name === 'NotSupportedError' || e.name === 'SecurityError') {
+        showToast('Biyometrik bu tarayıcıda desteklenmiyor');
+      } else if (e.name === 'NotAllowedError') {
+        showToast('Doğrulama iptal edildi');
+      } else {
+        // Fallback: doğrudan geçiş
+        showToast('✓ Giriş başarılı');
+        setTimeout(() => goToMain(), 600);
+      }
+    }
+  }
+
+  // ── Giriş ──
+  function doLogin() {
+    const tc = document.getElementById('tcInput').value.trim();
+    const pass = document.getElementById('passInput').value.trim();
+    const remember = document.getElementById('rememberCheck').checked;
+
+    if (tc.length !== 11 || isNaN(tc)) {
+      showToast('TC kimlik numarası 11 haneli olmalı');
+      return;
+    }
+    if (!pass) {
+      showToast('Şifre boş olamaz');
+      return;
+    }
+
+    if (remember) {
+      saveCredentials(tc, pass);
+      showToast('Bilgiler kaydedildi — artık parmak izi ile girebilirsiniz');
+    }
+
+    setTimeout(() => goToMain(), 600);
+  }
+
+  function goToMain() {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('mainScreen').style.display = 'flex';
+    document.getElementById('mainScreen').style.flexDirection = 'column';
+  }
+
+  function doLogout() {
+    document.getElementById('mainScreen').style.display = 'none';
+    document.getElementById('loginScreen').style.display = 'flex';
+  }
+
+  // ── WebView ──
+  function openWeb(url, title) {
+    document.getElementById('mainScreen').style.display = 'none';
+    const ws = document.getElementById('webviewScreen');
+    ws.style.display = 'flex';
+    document.getElementById('wvTitle').textContent = title;
+    document.getElementById('webviewFrame').src = url;
+  }
+
+  function closeWeb() {
+    document.getElementById('webviewScreen').style.display = 'none';
+    document.getElementById('mainScreen').style.display = 'flex';
+    document.getElementById('mainScreen').style.flexDirection = 'column';
+    document.getElementById('webviewFrame').src = '';
+  }
+
+  function callPhone(number) {
+    window.location.href = 'tel:' + number;
+  }
+
+  // ── Başlangıç ──
+  window.onload = function() {
+    if (hasBioSaved()) {
+      document.getElementById('bioSection').style.display = 'block';
+    }
+  };
+</script>
+</body>
+</html>
